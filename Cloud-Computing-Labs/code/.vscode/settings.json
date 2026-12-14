@@ -1,0 +1,7 @@
+{
+  "files.eol": "\n",
+  "files.associations": {
+    "*.conf": "nginx"
+  },
+  "terminal.integrated.defaultProfile.windows": "Git Bash"
+}

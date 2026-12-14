@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sohail's Cloud Message Board</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 18px; }
+    input { width: 70%; padding: 10px; } button { padding: 10px; }
+    li { margin: 8px 0; } #counter { color: #666; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Cloud Lab 05 - Message Board</h1>
+  <p>Frontend served by Nginx in a container.</p>
+  <form id="form">
+    <input id="message" minlength="3" maxlength="200" required placeholder="Type a message">
+    <button>Save message</button>
+    <div id="counter">0 / 200</div>
+  </form>
+  <p id="status">Waiting for backend connection...</p>
+  <p>Total saved messages: <strong id="total">0</strong></p>
+  <ul id="messages"></ul>
+  <script>
+    const statusBox = document.querySelector('#status');
+    const list = document.querySelector('#messages');
+    const input = document.querySelector('#message');
+    const counter = document.querySelector('#counter');
+
+    input.addEventListener('input', () => {
+      counter.textContent = input.value.length + ' / 200';
+    });
+
+    async function loadCount() {
+      const r = await fetch('/api/messages/count');
+      if (r.ok) document.querySelector('#total').textContent = (await r.json()).count;
+    }
+
+    async function loadMessages() {
+      try {
+        const r = await fetch('/api/messages');
+        if (!r.ok) throw new Error('API status ' + r.status);
+        const data = await r.json();
+        list.replaceChildren();
+        data.forEach(m => {
+          const li = document.createElement('li');
+          li.textContent = m.message + ' - ' + new Date(m.created_at).toLocaleString();
+          list.appendChild(li);
+        });
+        statusBox.textContent = 'Frontend -> backend -> database: connected';
+        await loadCount();
+      } catch (e) { statusBox.textContent = 'API unavailable. Inspect container logs.'; }
+    }
+
+    document.querySelector('#form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const r = await fetch('/api/messages', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({message: input.value})
+        });
+        const result = await r.json();
+        if (!r.ok) throw new Error(result.error || 'Request failed');
+        input.value = ''; counter.textContent = '0 / 200';
+        await loadMessages();
+      } catch (err) { statusBox.textContent = err.message; }
+    });
+
+    loadMessages();
+  </script>
+</body>
+</html>
