@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CI/CD Pipeline – Jenkins, SonarQube and Docker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CI/CD Pipeline Project</h1>
+    <p class="subtitle">GitHub → Jenkins → SonarQube → Docker on AWS EC2</p>
+    <span class="badge">Deployed automatically by Jenkins</span>
+  </header>
+
+  <main class="pipeline">
+    <section class="step">
+      <span class="num">STEP 1</span>
+      <h2>GitHub</h2>
+      <p>The code (blueprints) is pushed to GitHub. A webhook tells Jenkins about every new push.</p>
+    </section>
+    <section class="step">
+      <span class="num">STEP 2</span>
+      <h2>Jenkins</h2>
+      <p>The manager. Pulls the latest code and runs the build steps on the Jenkins server (port 8080).</p>
+    </section>
+    <section class="step">
+      <span class="num">STEP 3</span>
+      <h2>SonarQube</h2>
+      <p>The inspector. Scans the code for bugs and code smells on the SonarQube server (port 9000).</p>
+    </section>
+    <section class="step">
+      <span class="num">STEP 4</span>
+      <h2>Docker</h2>
+      <p>The builder. Builds an nginx image and runs this website on the Docker server (port 80).</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>DevOps Project – Sohail Saghir</p>
+  </footer>
+</body>
+</html>
